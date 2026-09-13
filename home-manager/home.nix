@@ -256,6 +256,11 @@ in
           "git"
           "fetch"
         ];
+        gfu = [
+          "git"
+          "fetch"
+          "upstream"
+        ];
         b = [
           "bookmark"
           "set"
