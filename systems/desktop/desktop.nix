@@ -1,5 +1,5 @@
 # This contains configuration settings for beefier / non-battery systems.
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports = [
@@ -31,6 +31,32 @@
   # loki streams games over Wi-Fi; power saving adds latency spikes.
   networking.networkmanager.wifi.powersave = false;
 
+  # Moonshine creates virtual input devices through /dev/uinput and /dev/uhid.
+  # Those are root:input, and the udev ACL only covers the active seat user.
+  # When streaming headless (sddm greeter on seat0, nobody logged in), carl
+  # isn't that user and Moonlight input gets EACCES, so grant it through the group.
+  # kvm owns /dev/udmabuf; without it longshot falls back to host-pointer GPU
+  # imports, which stall submissions on AMD (~10-20 fps instead of full speed).
+  users.users.carl.extraGroups = [ "input" "kvm" ];
+
+  # SDDM's Wayland greeter dies when HDMI-A-1 disconnects (monitor off or on
+  # another input): with no outputs it configures a 0x0 fullscreen surface,
+  # weston kills it with a protocol error, and SDDM never relaunches it,
+  # leaving a bare console. A text greeter on the VT doesn't care about
+  # outputs, and niri itself handles monitors coming and going.
+  services.displayManager.sddm.enable = lib.mkForce false;
+  services.greetd = {
+    enable = true;
+    useTextGreeter = true;
+    settings.default_session.command = lib.concatStringsSep " " [
+      (lib.getExe pkgs.tuigreet)
+      "--time"
+      "--remember"
+      "--remember-session"
+      "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
+    ];
+  };
+
   services.moonshine = {
     enable = true;
     user = "carl";
@@ -44,6 +70,17 @@
             "/run/current-system/sw/bin/steam"
             "steam://open/bigpicture"
           ];
+        }
+        # Each app runs in Moonshine's own headless compositor, not on the
+        # physical niri session. Plain `niri` (not niri-session) runs nested
+        # without touching the desktop's graphical-session.target.
+        {
+          title = "Niri Desktop";
+          command = [ "/run/current-system/sw/bin/niri" ];
+        }
+        {
+          title = "Terminal";
+          command = [ "/run/current-system/sw/bin/alacritty" ];
         }
       ];
     };
