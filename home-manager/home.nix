@@ -1,10 +1,13 @@
 {
   pkgs,
   lib,
+  osConfig,
   isLaptop ? false,
   ...
 }:
 let
+  niri = lib.getExe osConfig.programs.niri.package;
+
   pinentry-fingerprint = pkgs.writeShellScriptBin "pinentry" ''
     PASSPHRASE_FILE="/run/agenix/gpg_passphrase"
     FALLBACK="${pkgs.pinentry-tty}/bin/pinentry"
@@ -370,8 +373,8 @@ in
       ++ lib.optionals isLaptop [
         {
           timeout = 600;
-          on-timeout = "niri msg action power-off-monitors";
-          on-resume = "niri msg action power-on-monitors";
+          on-timeout = "${niri} msg action power-off-monitors";
+          on-resume = "${niri} msg action power-on-monitors";
         }
         {
           timeout = 900;
@@ -381,6 +384,13 @@ in
     };
   };
 
+  # Run waybar under systemd so it comes back if it crashes (e.g. when a
+  # rebuild restarts pipewire-pulse). Its config files are managed via home.file.
+  programs.waybar = {
+    enable = true;
+    systemd.enable = true;
+  };
+
   systemd.user.services.swaybg = {
     Unit = {
       Description = "swaybg wallpaper (rotating)";
@@ -388,8 +398,8 @@ in
       PartOf = [ "graphical-session.target" ];
     };
     Service = {
-      # Cycle through ~/Pictures/wallpapers, changing every 5 minutes.
-      ExecStart = "${swaybg-rotate}/bin/swaybg-rotate %h/Pictures/wallpapers 300";
+      # Cycle through ~/Pictures/wallpapers, changing every 30 minutes.
+      ExecStart = "${swaybg-rotate}/bin/swaybg-rotate %h/Pictures/wallpapers 1800";
       Restart = "on-failure";
     };
     Install = {
