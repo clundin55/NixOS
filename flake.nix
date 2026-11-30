@@ -88,6 +88,7 @@
           };
           modules = [
             ./systems/rpi/rpi.nix
+            ./systems/rpi/kasa-home.nix
             home-manager.nixosModules.home-manager
             {
               home-manager.useGlobalPkgs = true;

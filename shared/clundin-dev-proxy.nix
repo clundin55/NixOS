@@ -18,6 +18,7 @@ let
     "vaultwarden"
     "pihole"
     "karakeep"
+    "omada"
   ];
 in
 {
