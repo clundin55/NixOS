@@ -28,6 +28,8 @@
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
   networking.hostName = "loki";
   networking.networkmanager.enable = true;
+  # loki streams games over Wi-Fi; power saving adds latency spikes.
+  networking.networkmanager.wifi.powersave = false;
 
   services.moonshine = {
     enable = true;
