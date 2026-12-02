@@ -40,6 +40,25 @@ let
     done
   '';
 
+  # passage with its post-quantum (ML-KEM-768 + X25519) age identity sealed to
+  # this machine's TPM + host key via systemd-creds. The identity is unsealed
+  # into a private tmpfs file only for the duration of one command.
+  passage-tpm = pkgs.writeShellScriptBin "passage" ''
+    set -u
+    CRED="$HOME/.passage/identity.cred"
+    if [ ! -f "$CRED" ]; then
+      exec ${pkgs.passage}/bin/passage "$@"
+    fi
+    umask 077
+    ID_FILE=$(mktemp "''${XDG_RUNTIME_DIR:-/tmp}/passage-identity.XXXXXX")
+    trap 'rm -f "$ID_FILE"' EXIT INT TERM
+    if ! systemd-creds decrypt --user --name=passage-identity "$CRED" "$ID_FILE"; then
+      echo "passage: failed to unseal identity from TPM" >&2
+      exit 1
+    fi
+    PASSAGE_IDENTITIES_FILE="$ID_FILE" ${pkgs.passage}/bin/passage "$@"
+  '';
+
   # swaybg only ever shows one image, so rotate by starting a fresh instance and
   # killing the previous one once the new one has painted.
   swaybg-rotate = pkgs.writeShellScriptBin "swaybg-rotate" ''
@@ -171,7 +190,8 @@ in
     fd
     difftastic
     tealdeer
-    pass
+    passage-tpm
+    age
     gnupg
     pinentry-tty
     tree

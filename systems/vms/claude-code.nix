@@ -1,4 +1,6 @@
 { pkgs, carlKeys, ... }: {
+  imports = [ ../../shared/sshd.nix ];
+
   microvm.hypervisor = "cloud-hypervisor";
   microvm.mem = 16384;
   microvm.vcpu = 8;
@@ -35,8 +37,6 @@
     openssh.authorizedKeys.keys = carlKeys;
   };
 
-  services.openssh.enable = true;
-  services.openssh.settings.PasswordAuthentication = false;
 
   nixpkgs.config.allowUnfree = true;
 

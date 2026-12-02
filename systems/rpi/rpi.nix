@@ -12,6 +12,7 @@
 
   imports = [
     ./hardware-configuration.nix
+    ../../shared/sshd.nix
   ];
 
   nix.gc.automatic = true;
@@ -72,8 +73,6 @@
     };
   };
 
-  services.openssh.enable = true;
-  services.openssh.settings.PasswordAuthentication = false;
 
   networking.firewall = {
     enable = true;

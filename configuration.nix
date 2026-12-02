@@ -10,7 +10,10 @@ let
   carlKeys = (import ./shared/keys.nix).carl;
 in
 {
-  imports = [ ./shared/clundin-dev-proxy.nix ];
+  imports = [
+    ./shared/clundin-dev-proxy.nix
+    ./shared/sshd.nix
+  ];
 
   nix.settings.experimental-features = [
     "nix-command"
@@ -188,7 +191,6 @@ in
   programs.steam.enable = true;
   hardware.steam-hardware.enable = true;
 
-  services.openssh.enable = true;
 
   systemd.services.weather = {
     script = ''

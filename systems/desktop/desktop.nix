@@ -96,8 +96,6 @@
     gnumake
   ];
 
-  services.openssh.enable = true;
-  services.openssh.settings.PasswordAuthentication = false;
   services.openssh.settings.X11Forwarding = true;
 
   nixpkgs.config.allowUnfree = true;
