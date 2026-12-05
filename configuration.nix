@@ -94,7 +94,6 @@ in
     libnotify
     unrar
     cava
-    pass
     stock-ticker
     waybar
     xwayland-satellite
