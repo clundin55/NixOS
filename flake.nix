@@ -116,6 +116,8 @@
           };
           modules = [
             ./systems/rpi/rpi.nix
+            ./systems/rpi/wg-home-brian.nix
+            agenix.nixosModules.default
             home-manager.nixosModules.home-manager
             {
               home-manager.useGlobalPkgs = true;

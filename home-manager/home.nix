@@ -207,7 +207,8 @@ in
     ".config/mako/config".source = dotfiles/mako;
     ".config/niri/config.kdl".source = dotfiles/niri.kdl;
     ".config/waybar/audio-menu.xml".source = dotfiles/audio-menu.xml;
-    ".config/waybar/vpn-menu.xml".source = dotfiles/vpn-menu.xml;
+    ".config/waybar/vpn-menu.xml".source =
+      if isLaptop then dotfiles/laptop/vpn-menu.xml else dotfiles/vpn-menu.xml;
     ".config/hypr/hyprlock.conf".source = dotfiles/hyprlock.conf;
     ".config/zellij/config.kd".source = dotfiles/zellij.kdl;
     ".config/waybar/config".source =

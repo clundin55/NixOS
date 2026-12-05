@@ -4,6 +4,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./wg-home.nix
   ];
 
   # Microphone workaround

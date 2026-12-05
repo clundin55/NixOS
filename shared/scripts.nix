@@ -14,6 +14,10 @@
 
     if [[ "''${STATUS}" == "connected" ]]; then
         echo "🔒 $(mullvad status -j | jq '.details.location.city' -r)"
+    elif ${pkgs.systemd}/bin/systemctl is-active --quiet wg-quick-wg-home; then
+        echo "🏠 wg"
+    elif ${pkgs.systemd}/bin/systemctl is-active --quiet wg-quick-wg-odin; then
+        echo "🏠 odin"
     elif [[ "''${TAIL_STATUS}" == "Running" ]]; then
         echo "🏠"
     else
@@ -59,21 +63,44 @@
     # Switch the active VPN, driven by the waybar custom/vpn menu.
     # Mullvad's kill switch blocks Tailscale, so selecting Tailscale drops
     # Mullvad first. Selecting a Mullvad exit leaves Tailscale alone.
+    # The WireGuard tunnels (freia only) share a key, so only one runs at a
+    # time, and Mullvad's kill switch blocks them, so choosing Mullvad stops
+    # them and choosing one of them drops Mullvad.
     set -eu
 
+    systemctl=${pkgs.systemd}/bin/systemctl
+
+    wg_stop() {
+      for unit in wg-quick-wg-home.service wg-quick-wg-odin.service; do
+        if $systemctl is-active --quiet "$unit"; then
+          $systemctl stop "$unit"
+        fi
+      done
+    }
+
+    wg_start() {
+      mullvad disconnect || true
+      wg_stop
+      $systemctl start "wg-quick-$1.service"
+    }
+
     mullvad_to() {
+      wg_stop
       mullvad relay set location "$@"
       mullvad connect
     }
 
     case "''${1:-}" in
       tailscale) mullvad disconnect || true; tailscale up ;;
+      wg-home)   wg_start wg-home ;;
+      wg-odin)   wg_start wg-odin ;;
+      wg-off)    wg_stop ;;
       seattle)   mullvad_to us sea ;;
       stockholm) mullvad_to se sto ;;
       barcelona) mullvad_to es bcn ;;
       off)       mullvad disconnect || true ;;
       *)
-        echo "usage: vpn-switch [tailscale|seattle|stockholm|barcelona|off]" >&2
+        echo "usage: vpn-switch [tailscale|wg-home|wg-odin|wg-off|seattle|stockholm|barcelona|off]" >&2
         exit 1
         ;;
     esac
