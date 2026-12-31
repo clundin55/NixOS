@@ -90,6 +90,7 @@
             ./systems/rpi/rpi.nix
             ./systems/rpi/kasa-home.nix
             ./systems/rpi/wg-brian-server.nix
+            ./systems/rpi/pihole.nix
             agenix.nixosModules.default
             home-manager.nixosModules.home-manager
             {
