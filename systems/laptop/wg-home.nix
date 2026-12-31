@@ -69,11 +69,11 @@ in
     # network's DNS server is unreachable once all traffic goes through it.
     wg-home = tunnel "wg-home" [ "0.0.0.0/0" ] { dns = [ "192.168.50.1" ]; };
 
-    # Odin (and brian-rpi, 10.6.0.3, for ssh) only; everything else,
-    # including DNS, stays on the local network.
+    # Odin (and carl-rpi, the ssh jump host to brian-rpi) only; everything
+    # else, including DNS, stays on the local network.
     wg-odin = tunnel "wg-odin" [
       "192.168.50.33/32"
-      "10.6.0.3/32"
+      "192.168.50.10/32"
     ] { };
   };
 

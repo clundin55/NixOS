@@ -18,15 +18,10 @@ in
   "wg-home-psk.age".publicKeys = [
     freia
   ];
+  # Also encrypted to brian-rpi from before it moved to carl-rpi; re-encrypt
+  # for freia only next time this changes.
   "wg-endpoint.age".publicKeys = [
     freia
-    brian-rpi
-  ];
-  "wg-brian-key.age".publicKeys = [
-    brian-rpi
-  ];
-  "wg-brian-psk.age".publicKeys = [
-    brian-rpi
   ];
   # brian-rpi <-> carl-rpi WireGuard (systems/rpi/wg-brian-server.nix)
   "wg-carl-server-key.age".publicKeys = [
